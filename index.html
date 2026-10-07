@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en-GB"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#1769aa" name="theme-color"/><title>ReaderEditor GitHub</title><script>const APP_VERSION='9.4.23';</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#1769aa" name="theme-color"/><title>ReaderEditor GitHub</title><script>const APP_VERSION='9.4.25';</script><style>
 :root{--bg:#f4f5f7;--paper:#fff;--text:#17202a;--muted:#667085;--accent:#1769aa;--border:#d9dee5;--toolbar:#ffffffee;--code:#f1f3f5;--shadow:0 2px 12px #00000018;--font:17px;--lh:1.48}
 [data-theme="dark"]{--bg:#101317;--paper:#171b21;--text:#e7eaf0;--muted:#9aa4b2;--accent:#66b3ff;--border:#303844;--toolbar:#171b21ee;--code:#0d1117;--shadow:0 2px 14px #00000055}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -127,6 +127,7 @@ pre.ascii-diagram {
 #fileMenuList .file-menu-version{color:var(--muted);cursor:default;border-top:1px solid var(--border);border-radius:0;margin-top:2px;padding-top:8px}
 #editPanel{display:none;position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:58px;background:var(--toolbar);border:1px solid var(--border);border-radius:10px;padding:6px;box-shadow:var(--shadow);gap:4px;align-items:center;backdrop-filter:blur(8px)}
 body.editing #editPanel{display:flex}
+#editPanel.dragged{transform:none;right:auto}
 body.editing #pages>*:not(.ccna-index) h2,body.editing #pages>*:not(.ccna-index) h3,body.editing #pages>*:not(.ccna-index) p,body.editing #pages>*:not(.ccna-index) li{outline:0}
 body.editing #pages>*:not(.ccna-index) h2:hover,body.editing #pages>*:not(.ccna-index) h3:hover,body.editing #pages>*:not(.ccna-index) p:hover,body.editing #pages>*:not(.ccna-index) li:hover{outline:1px dashed var(--accent);outline-offset:2px}
 body.editing #pages .code-block,body.editing #pages .ascii-diagram{outline:1px solid transparent}
@@ -263,8 +264,8 @@ function showNavigation(){toolbar.classList.remove('nav-hidden');document.body.c
 function hideNavigation(){if(document.activeElement && (document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='BUTTON')) return;toolbar.classList.add('nav-hidden');document.body.classList.add('nav-hidden')}
 function currentPageSafe(){const w=reader?.getBoundingClientRect().width||1;return Math.max(1,Math.min(pageCount(),Math.round((reader?.scrollLeft||0)/w)+1))}
 function armNavigation(){clearTimeout(navHideTimer);navHideTimer=setTimeout(hideNavigation,2000)}
-// Show controls only when the user taps/clicks in the top third of the screen.
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#toolbar')){showNavigation();return}if(e.clientY <= window.innerHeight/3) showNavigation()},{passive:true});
+// The reader navigation is shown by the V9.4.24 double-tap/click gesture.
+// Clicking the toolbar itself still keeps it visible.
 toolbar.addEventListener('pointerdown',e=>{e.stopPropagation();showNavigation()});
 const reader=document.getElementById('reader'), pages=document.getElementById('pages');
 const pageInfo=document.getElementById('pageInfo'), jump=document.getElementById('jump');
@@ -1124,14 +1125,52 @@ function editButton(){
   return document.getElementById('editBtn');
 }
 
-document.addEventListener('dblclick',function(e){
-  const b=editButton();
-  if(!b)return;
+/* V9.4.24 UI-only gestures:
+ * 1. Double tap/click on the document shows the reader navigation bar.
+ * 2. Triple tap/click on the document enters edit mode.
+ * 3. The editor toolbar can be dragged while editing.
+ * Pagination, editing, save and document engines are unchanged.
+ */
+let tapCount=0;
+let tapTimer=0;
+let lastTapX=0;
+let lastTapY=0;
+let lastTapTime=0;
+const TAP_WINDOW=500;
+const TAP_DISTANCE=45;
+
+function resetTapCount(){
+  tapCount=0;
+  clearTimeout(tapTimer);
+  tapTimer=0;
+}
+
+function handleDocumentTap(e){
+  if(e.target.closest('#toolbar,#editPanel,#githubPanel,#fileMenu'))return;
   if(document.body.classList.contains('editing'))return;
-  // Do not trigger when double-clicking the toolbar itself.
-  if(e.target.closest('#editPanel'))return;
-  b.click();
-},true);
+
+  const now=Date.now();
+  const dx=e.clientX-lastTapX;
+  const dy=e.clientY-lastTapY;
+  const sameArea=tapCount>0 && (now-lastTapTime)<=TAP_WINDOW && Math.hypot(dx,dy)<=TAP_DISTANCE;
+
+  tapCount=sameArea ? tapCount+1 : 1;
+  lastTapX=e.clientX;
+  lastTapY=e.clientY;
+  lastTapTime=now;
+  clearTimeout(tapTimer);
+  tapTimer=setTimeout(resetTapCount,TAP_WINDOW);
+
+  if(tapCount===2){
+    if(typeof showNavigation==='function')showNavigation();
+  }else if(tapCount===3){
+    const b=editButton();
+    if(b)b.click();
+    resetTapCount();
+  }
+}
+
+document.addEventListener('pointerup',handleDocumentTap,true);
 
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
@@ -1141,6 +1180,62 @@ document.addEventListener('keydown',function(e){
   const b=editButton();
   if(b)b.click();
 },true);
+
+/* Draggable editor toolbar. This changes only its screen position; it does not
+ * alter the editing host, selection, pagination or save behaviour. */
+(function installEditorDrag(){
+  const panel=document.getElementById('editPanel');
+  if(!panel)return;
+
+  let dragging=false;
+  let moved=false;
+  let startX=0,startY=0,startLeft=0,startTop=0;
+  let pointerId=null;
+
+  panel.addEventListener('pointerdown',function(e){
+    if(e.target.closest('button,input,a,select,textarea'))return;
+    if(!document.body.classList.contains('editing'))return;
+
+    const r=panel.getBoundingClientRect();
+    panel.setPointerCapture?.(e.pointerId);
+    pointerId=e.pointerId;
+    dragging=true;
+    moved=false;
+    startX=e.clientX;
+    startY=e.clientY;
+    startLeft=r.left;
+    startTop=r.top;
+    e.preventDefault();
+  });
+
+  panel.addEventListener('pointermove',function(e){
+    if(!dragging || e.pointerId!==pointerId)return;
+    const dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+    if(!moved && Math.hypot(dx,dy)<4)return;
+    moved=true;
+
+    const maxLeft=Math.max(0,window.innerWidth-panel.offsetWidth);
+    const maxTop=Math.max(0,window.innerHeight-panel.offsetHeight);
+    const left=Math.max(0,Math.min(maxLeft,startLeft+dx));
+    const top=Math.max(0,Math.min(maxTop,startTop+dy));
+
+    panel.classList.add('dragged');
+    panel.style.left=left+'px';
+    panel.style.top=top+'px';
+  });
+
+  function stopDrag(e){
+    if(!dragging)return;
+    if(e && pointerId!==null && e.pointerId!==pointerId)return;
+    dragging=false;
+    pointerId=null;
+    try{panel.releasePointerCapture?.(e.pointerId)}catch(err){}
+  }
+
+  panel.addEventListener('pointerup',stopDrag);
+  panel.addEventListener('pointercancel',stopDrag);
+})();
 
 })();
 </script>
