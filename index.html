@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 
-<html lang="en-GB"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#1769aa" name="theme-color"/><title>ReaderEditor GitHub</title><script>const APP_VERSION='9.4.26';</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#1769aa" name="theme-color"/><title>ReaderEditor GitHub</title><script>const APP_VERSION='9.4.27';</script><style>
+/* THEME COLOURS: light values; the next rule overrides them for dark mode. Change colours here. */
 :root{--bg:#f4f5f7;--paper:#fff;--text:#17202a;--muted:#667085;--accent:#1769aa;--border:#d9dee5;--toolbar:#ffffffee;--code:#f1f3f5;--shadow:0 2px 12px #00000018;--font:17px;--lh:1.48}
 [data-theme="dark"]{--bg:#101317;--paper:#171b21;--text:#e7eaf0;--muted:#9aa4b2;--accent:#66b3ff;--border:#303844;--toolbar:#171b21ee;--code:#0d1117;--shadow:0 2px 14px #00000055}
+/* BASE LAYOUT: page, top toolbar, buttons, reader area and multi-column "pages". */
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #toolbar{height:58px;transition:transform .22s ease,opacity .22s ease;background:var(--toolbar);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;padding:7px 10px;position:absolute;top:0;left:0;right:0;z-index:20;box-shadow:var(--shadow)}
 button,input{font:inherit}button{border:1px solid var(--border);background:var(--paper);color:var(--text);border-radius:8px;padding:7px 10px;cursor:pointer}button:active{transform:scale(.98)}
@@ -12,6 +14,7 @@ button,input{font:inherit}button{border:1px solid var(--border);background:var(-
 #pages b,strong{font-weight:750;color:var(--text)}#pages a{color:var(--accent)}#pages pre{white-space:pre-wrap;font:inherit;margin:0}#pages code{font:inherit}
 #pages font{color:inherit}#pages img{max-width:100%;height:auto}#pages table{max-width:100%;border-collapse:collapse}
 #pages mark{background:#ffe58f;color:#111} .sep{color:var(--muted)}
+/* TOOLBAR EXTRAS: page number, search box, auto-hide, progress bar and phone sizes. */
 #pageInfo{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:14px}#jump{width:72px;padding:7px 8px;text-align:center}
 #searchBox{display:none;position:absolute;right:10px;top:62px;background:var(--paper);border:1px solid var(--border);padding:10px;border-radius:10px;box-shadow:var(--shadow);z-index:30}.search-row{display:flex;gap:6px;align-items:center}.search-row input{width:230px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--paper);color:var(--text)}.search-row button{padding:6px 9px}.search-status{font-size:12px;opacity:.75;margin-top:6px;min-height:16px}
 #toolbar.nav-hidden{transform:translateY(-110%);opacity:0;pointer-events:none}
@@ -21,7 +24,7 @@ body.nav-hidden #reader{height:100dvh !important}
 @supports (height: 100svh){#reader{height:100svh;height:100dvh} }
 @media(max-width:600px){@supports (height: 100svh){#reader{height:100svh;height:100dvh}}}
 
-/* V9 semantic content formatting: pagination geometry remains V7. */
+/* NOTE TYPOGRAPHY: how headings, bullets, rules, CLI blocks and diagrams look in your notes. */
 #pages.content p.sub-bullet{margin:.06em 0 .06em 1.15em;padding-left:.15em;font-size:.96em}
 #pages.content p.arrow-bullet{font-weight:600}
 
@@ -38,6 +41,7 @@ body.nav-hidden #reader{height:100dvh !important}
 #pages.content .github-plain-text{white-space:pre-wrap!important;overflow-wrap:normal;word-break:normal;break-inside:auto;column-break-inside:auto}
 @media(max-width:600px){#pages.content{font-size:var(--font);line-height:1.43}#pages.content p{margin-bottom:.32em}#pages.content h2{font-size:1.06em;margin:.42em 0 .24em}#pages.content h3{font-size:1em;margin:.38em 0 .22em}#pages.content .code-block{font-size:11px;padding:.55em .55em;line-height:1.32}#pages.content .diagram{font-size:var(--diagram-size,9px);line-height:1.08;padding:.45em .2em}}
 
+/* INDEX PAGE: the clickable chapter list. */
 #pages.content .ccna-index{margin:0 0 1em 0;padding:.7em .75em;border:1px solid var(--border);border-radius:10px;background:var(--paper);break-inside:avoid-column;break-after:column;column-span:none}
 #pages.content .ccna-index h2{margin:.05em 0 .3em}
 #pages.content .ccna-index p{color:var(--muted);margin:0 0 .5em}
@@ -47,12 +51,13 @@ body.nav-hidden #reader{height:100dvh !important}
 #pages.content .index-chapter li{margin:.08em 0;font-size:.92em;line-height:1.35}
 #pages.content .ccna-index a{touch-action:manipulation}#pages.content .index-sub-link{color:var(--muted);text-decoration:none}#pages.content .index-sub-link:hover{text-decoration:underline;color:var(--accent)}
 
+/* HOME BUTTON: centred in the toolbar. */
 #toolbar{position:absolute}
 #homeBtn{position:absolute;left:50%;transform:translateX(-50%);font-size:18px;font-weight:700;min-width:40px;z-index:2}
 #homeBtn:hover{color:var(--accent)}
 @media(max-width:600px){#homeBtn{min-width:38px;font-size:18px}}
 
-/* V25: ASCII diagrams are preserved as single blocks. No wrapping or character reflow. */
+/* ASCII DIAGRAMS: keep spacing exactly, no wrapping. */
 pre.ascii-diagram {
   white-space: pre;
   overflow-x: auto;
@@ -74,10 +79,11 @@ pre.ascii-diagram {
   }
 }
 
+/* VERSION BADGE. */
 #versionBadge{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;padding:5px 7px;border:1px solid var(--border);border-radius:7px;background:var(--paper)}
 @media(max-width:600px){#versionBadge{font-size:11px;padding:5px 6px}}
 </style><style>
-/* V24: keep flow-chart branch markers and their labels on the same visual line. */
+/* FLOW CHARTS: keep a branch marker and its label on one line. */
 .flow-row {
   display: flex;
   align-items: baseline;
@@ -107,7 +113,7 @@ pre.ascii-diagram {
   .flow-row { max-width: 100%; }
 }
 </style><style>
-/* V27: compact heading separators. The original long text separators are removed only when they are section dividers directly after a heading. */
+/* HEADINGS WITH A SHORT UNDERLINE. */
 .compact-rule-heading {
   display: inline-block !important;
   width: fit-content !important;
@@ -117,6 +123,7 @@ pre.ascii-diagram {
   margin-bottom: 0.28em;
 }
 </style><style id="editorStyles">
+/* EDITOR: File menu, floating edit toolbar (B U I C CLI+ CLI- Save) and edit-mode outlines. */
 #editBtn{font-weight:700}
 #fileMenu{position:relative;display:inline-block}
 #fileMenuBtn{font-weight:700}
@@ -141,6 +148,7 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 @media(max-width:700px){#editPanel{left:8px;right:8px;transform:none;overflow:auto;max-width:calc(100vw - 16px)}#fileMenuList{position:fixed;left:8px;top:58px;min-width:180px;max-width:calc(100vw - 16px)}#fileMenuList button,#fileMenuList .file-menu-version{padding:10px 12px}}
 </style>
 <style id="v62-current-page-host">
+/* EDIT HOST: temporary single-column wrapper around the page being edited (never saved). */
 #v62-current-page-edit-host{
   display:block!important;
   column-count:1!important;
@@ -151,6 +159,7 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
   break-inside:auto!important;
 }
 
+/* GITHUB PANEL: connection form and file browser. */
 #githubPanel{display:none;position:fixed;z-index:40;left:50%;top:72px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));background:var(--paper);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
 #githubPanel.open{display:block}
 #githubPanel h3{margin:0 0 10px;font-size:17px}
@@ -168,6 +177,7 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 .gh-file-item:last-child{border-bottom:0!important}
 .gh-file-item:hover{background:var(--code)!important}
 
+/* VERSION AND MODE BADGES (HTML Reader / Raw). */
 #versionFlag{margin-left:6px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-size:12px;white-space:nowrap;line-height:1.2}
 #htmlModeBadge{margin-left:4px;padding:5px 7px;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-size:12px;white-space:nowrap;line-height:1.2;display:none}
 
@@ -176,14 +186,14 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github.min.css" id="hljsLightTheme">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css" id="hljsDarkTheme" disabled>
 <style id="v911-syntax">
+/* CODE HIGHLIGHTING: font and colours for highlighted raw files. */
 #pages pre.github-plain-text.hljs{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,"Liberation Mono","Noto Sans Mono",monospace;font-size:11px;line-height:1.32;white-space:pre-wrap;overflow-wrap:normal;word-break:normal;}
 #pages pre.github-plain-text.hljs{background:var(--code);color:var(--text);}
 </style>
 
-<!-- V9.4.23: CLI/code blocks shrink-wrap to content up to the page width; temporary edit hosts are stripped from persisted/saved HTML. -->
 </head>
 <body>
-<!-- ReaderEditor GitHub: session persistence, GitHub/local files, HTML and plain-text support. -->
+<!-- TOP TOOLBAR: home, File menu, page navigation, font size, search, theme, edit. -->
 <div id="toolbar"><button id="homeBtn" onclick="goHome()" title="Home / Index">⌂</button>
 <div id="fileMenu"><button id="fileMenuBtn" title="File actions" aria-haspopup="true" aria-expanded="false">File</button><div id="fileMenuList" role="menu"><button id="githubBtn" role="menuitem" title="GitHub">GitHub</button><button id="newBtn" role="menuitem" title="New document">New</button><button id="localOpenBtn" role="menuitem" title="Open a local file">Open</button><span id="versionFlag" class="file-menu-version" role="status">ReaderEditor GitHub</span></div></div><span id="htmlModeBadge"></span>
 <button onclick="prev()" title="Previous page">←</button><button onclick="next()" title="Next page">→</button>
@@ -194,6 +204,7 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 <div id="searchBox"><div class="search-row"><input autocomplete="off" id="searchInput" placeholder="Search notes…"/><button id="searchPrev" title="Previous match">↑</button><button id="searchNext" title="Next match">↓</button></div></div>
 </div>
 <script id="fileMenuUi">
+/* FILE MENU: open and close the drop-down. */
 (function(){
   const menu=document.getElementById('fileMenu');
   const button=document.getElementById('fileMenuBtn');
@@ -210,6 +221,7 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();
 </script>
+<!-- EDIT TOOLBAR: add new editing buttons here. -->
 <div id="editPanel" aria-label="Editing toolbar">
 <button class="edit-tool" data-cmd="bold"><b>B</b></button>
 <button class="edit-tool" data-cmd="underline"><u>U</u></button>
@@ -221,6 +233,7 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 <button class="edit-tool" id="exitEditBtn" title="Exit edit mode">Exit</button>
 <span class="edit-status" id="editStatus">Edit mode</span>
 </div>
+<!-- GITHUB CONNECTION FORM. -->
 <div id="githubPanel" aria-label="GitHub connection">
 <h3>GitHub — V5.1.1</h3>
 <label>Repository owner</label><input id="ghOwner" placeholder="username or organisation"/>
@@ -238,20 +251,22 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 </div>
 <div id="ghStatus" class="gh-status">Not connected</div>
 </div>
+<!-- READER: your note is loaded inside #pages. -->
 <main id="reader"><div class="content" id="pages"></div><div id="progress"></div></main>
 <script>
+/* VERSION LABEL: shows APP_VERSION in the tab title and badge. */
 (function(){
   document.title=`ReaderEditor GitHub V${APP_VERSION}`;
   const versionFlag=document.getElementById('versionFlag');
   if(versionFlag)versionFlag.textContent=`ReaderEditor GitHub V${APP_VERSION}`;
 })();
 
+/* DIAGRAM FITTING: shrinks diagram text to the screen width. */
 function fitDiagrams(){
   const available=Math.max(120, document.getElementById('reader').clientWidth-24);
   document.querySelectorAll('#pages .diagram').forEach(el=>{
     const lines=el.textContent.split('\n');
     const maxChars=Math.max(1,...lines.map(s=>s.length));
-    // Approximate monospace glyph width at 0.62em. Keep diagrams readable while fitting the viewport.
     const size=Math.max(6.5,Math.min(13,available/(maxChars*0.62)));
     el.style.setProperty('--diagram-size',size.toFixed(2)+'px');
   });
@@ -259,21 +274,22 @@ function fitDiagrams(){
 window.addEventListener('load',()=>setTimeout(fitDiagrams,50));
 window.addEventListener('resize',()=>setTimeout(fitDiagrams,80));
 </script><script>
+/* READER CORE: shared elements and auto-hiding navigation bar. */
 const toolbar=document.getElementById('toolbar');
 let navHideTimer;
 function showNavigation(){toolbar.classList.remove('nav-hidden');document.body.classList.remove('nav-hidden');clearTimeout(navHideTimer);navHideTimer=setTimeout(hideNavigation,2000)}
 function hideNavigation(){if(document.activeElement && (document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='BUTTON')) return;toolbar.classList.add('nav-hidden');document.body.classList.add('nav-hidden')}
 function currentPageSafe(){const w=reader?.getBoundingClientRect().width||1;return Math.max(1,Math.min(pageCount(),Math.round((reader?.scrollLeft||0)/w)+1))}
 function armNavigation(){clearTimeout(navHideTimer);navHideTimer=setTimeout(hideNavigation,2000)}
-// The reader navigation is shown by the V9.4.24 double-tap/click gesture.
-// Clicking the toolbar itself still keeps it visible.
 toolbar.addEventListener('pointerdown',e=>{e.stopPropagation();showNavigation()});
 const reader=document.getElementById('reader'), pages=document.getElementById('pages');
 const pageInfo=document.getElementById('pageInfo'), jump=document.getElementById('jump');
 const fontLabel=document.getElementById('fontLabel'), searchBox=document.getElementById('searchBox'), searchInput=document.getElementById('searchInput');
+/* FONT SIZE (remembered in this browser). */
 let fontSize=Number(localStorage.getItem('ccnaFontSize')||17);
 let restoringInitialPage=true;
 function setFont(n){fontSize=Math.max(13,Math.min(25,n));document.documentElement.style.setProperty('--font',fontSize+'px');fontLabel.textContent=fontSize;localStorage.setItem('ccnaFontSize',fontSize);setTimeout(()=>{if(restoringInitialPage){invalidateMetrics();fitDiagrams();return;}recalcAfterContentChange();},80)}
+/* PAGINATION: measures columns, counts pages, moves between pages and keeps the URL #page=N. */
 let metricsCache=null,totalPagesCache=1,lastShownPage=0,scrollTimer=null,navUpdateTimer=null;
 function invalidateMetrics(){metricsCache=null;totalPagesCache=1;}
 function recalcAfterContentChange(){
@@ -281,8 +297,6 @@ function recalcAfterContentChange(){
   const finish=()=>{
     invalidateMetrics();
     fitDiagrams();
-    // Two rAFs guarantee the column-layout reflow has actually
-    // finished before we read scrollWidth for pageCount().
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       invalidateMetrics();
       update(true);
@@ -295,7 +309,7 @@ function recalcAfterContentChange(){
     img.addEventListener('load',onDone,{once:true});
     img.addEventListener('error',onDone,{once:true});
   });
-  finish(); // immediate pass too, so it's not blank while images load
+  finish();
 }
 function pageMetrics(){
   if(metricsCache) return metricsCache;
@@ -329,8 +343,6 @@ function update(force=false){
   const progressEl=document.getElementById('progress');
   if(progressEl) progressEl.style.width=(p/total*100)+'%';
   localStorage.setItem('ccnaPage',p);
-  // Keep the current logical page in the URL so a normal browser reload
-  // returns to exactly the page the user was reading.
   const hash=`#page=${p}`;
   if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
 }
@@ -366,8 +378,10 @@ window.addEventListener('resize',()=>{
     }));
   },180);
 });
+/* KEYBOARD AND SWIPE page turning. */
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(document.body.classList.contains('editing')){const active=document.activeElement;const target=e.target;if((target&&target.closest&&target.closest('#pages [contenteditable="true"]'))||(active&&active.closest&&active.closest('#pages [contenteditable="true"]')))return;}if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}else if(e.key==='Home'){e.preventDefault();go(1)}else if(e.key==='End'){e.preventDefault();go(pageCount())}else if(e.key==='/'){e.preventDefault();toggleSearch()}});
 let sx=0,sy=0;reader.addEventListener('touchstart',e=>{sx=e.changedTouches[0].screenX;sy=e.changedTouches[0].screenY},{passive:true});reader.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-sx,dy=e.changedTouches[0].screenY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.2){dx<0?next():prev()}},{passive:true});
+/* SEARCH: find text, count matches and jump to them. */
 function toggleSearch(){searchBox.style.display=searchBox.style.display==='block'?'none':'block';if(searchBox.style.display==='block')searchInput.focus()}
 document.getElementById('searchBtn').onclick=toggleSearch;
 let searchMatches=[],searchIndex=-1,searchQuery='';
@@ -428,11 +442,13 @@ searchInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 document.getElementById('searchNext').onclick=()=>runSearch(1);
 document.getElementById('searchPrev').onclick=()=>runSearch(-1);
 searchInput.addEventListener('input',()=>{if(!searchInput.value.trim())clearSearch()});
+/* BUTTON WIRING: theme, font size, page jump. */
 document.getElementById('themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'';localStorage.setItem('ccnaTheme',dark?'dark':'light');if(typeof syncHighlightTheme==='function')syncHighlightTheme()};function syncHighlightTheme(){const dark=document.documentElement.dataset.theme==='dark';const a=document.getElementById('hljsLightTheme'),b=document.getElementById('hljsDarkTheme');if(a)a.disabled=dark;if(b)b.disabled=!dark;}syncHighlightTheme();
 document.getElementById('fontMinus').onclick=()=>setFont(fontSize-1);document.getElementById('fontPlus').onclick=()=>setFont(fontSize+1);
 jump.addEventListener('change',()=>go(jump.value));jump.addEventListener('keydown',e=>{if(e.key==='Enter')go(jump.value)});
 if(localStorage.getItem('ccnaTheme')==='dark')document.documentElement.dataset.theme='dark';
 setFont(fontSize);
+/* STARTUP: restore the last page you were reading. */
 setTimeout(()=>{
   try{
     fitDiagrams();
@@ -440,7 +456,6 @@ setTimeout(()=>{
     const match=location.hash.match(/^#page=(\d+)$/i);
     const startPage=match?Number(match[1]):Number(localStorage.getItem('ccnaPage')||1);
     const target=Math.max(1,Math.min(pageCount(),startPage));
-    // Restore the requested page before enabling normal URL/page updates.
     reader.scrollLeft=pageStart(target);
     lastShownPage=target;
     pageInfo.textContent=`Page ${target} / ${pageCount()}`;
@@ -451,9 +466,6 @@ setTimeout(()=>{
     const hash=`#page=${target}`;
     if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
   }finally{
-    // No matter what goes wrong above, normal page-tracking must resume -
-    // otherwise update() keeps no-oping forever and the page indicator
-    // freezes for the rest of the session.
     restoringInitialPage=false;
   }
 },180);
@@ -463,6 +475,7 @@ window.addEventListener('hashchange',()=>{
 });
 armNavigation();
 </script><script>(function(){
+ /* INDEX LINKS: jump to the page holding the chosen topic. */
  document.addEventListener('click',function(e){
    const a=e.target.closest('.index-link,.index-sub-link'); if(!a) return;
    e.preventDefault();
@@ -476,6 +489,7 @@ armNavigation();
    setTimeout(function(){ if(typeof showNavigation==='function') showNavigation(); },50);
  });
 })();</script><script>
+/* HOME BUTTON: back to page 1. */
 function goHome(){
   if(typeof go==='function'){ go(1); }
   else if(typeof reader!=='undefined'){ reader.scrollTo({left:0,behavior:'smooth'}); }
@@ -484,6 +498,7 @@ function goHome(){
 </script>
 <script id="editorScript">
 (function(){
+  /* EDITOR: elements and state used by everything below. */
   const editBtn=document.getElementById('editBtn');
   const saveBtn=document.getElementById('saveBtn');
   const saveAsBtn=document.getElementById('saveAsBtn');
@@ -508,14 +523,7 @@ function goHome(){
     return {p,r,cs,width,gap,pitch,rr,page,index:page-1};
   }
 
-  /*
-   * V62:
-   * The actual #pages element is NOT contenteditable.
-   * Only the existing DOM elements rendered inside the current CSS column
-   * are temporarily placed under one page-local editing host.
-   *
-   * No cloned visual page and no whole-document editing surface are used.
-   */
+  /* EDIT HOST: wraps only the current page while editing, and unwraps it afterwards. */
   function pageNodes(){
     const q=pageInfo(), left=q.rr.left+q.index*q.pitch, right=left+q.width;
     const top=q.rr.top, bottom=q.rr.bottom;
@@ -536,11 +544,6 @@ function goHome(){
     const p=q.p;
     const rawPre=p.querySelector(':scope > pre.github-plain-text');
 
-    /*
-     * Raw/TXT documents are one continuous <pre>.  Moving that single node
-     * into the page-local V62 host causes CSS multicolumn reflow after every
-     * keystroke.  Keep it in #pages and edit it in place instead.
-     */
     if(rawPre && (window.githubDocument || window.localDocument) &&
        (!(window.githubDocument || window.localDocument).isHtml || (window.githubDocument || window.localDocument).htmlMode==='raw')){
       rawEditing=true;
@@ -604,6 +607,7 @@ function goHome(){
     currentNodes=[];
   }
 
+  /* SELECTION AND UNSAVED FLAG: toolbar clicks act on the text you selected. */
   function rememberSelection(){
     const sel=window.getSelection();
     if(!sel||!sel.rangeCount||sel.isCollapsed)return;
@@ -625,6 +629,7 @@ function goHome(){
     status.textContent='Unsaved changes'+(fileHandle?' • file ready':' • use Save As');
   }
 
+  /* ENTER / LEAVE EDIT MODE, plus editor keyboard handling. */
   function setEditing(on){
     if(on){
       editing=true;
@@ -698,6 +703,7 @@ function goHome(){
 
   document.addEventListener('selectionchange',()=>{if(editing)rememberSelection();});
 
+  /* B U I BUTTONS. */
   document.querySelectorAll('.edit-tool[data-cmd]').forEach(b=>{
     b.addEventListener('mousedown',e=>e.preventDefault());
     b.addEventListener('click',()=>{
@@ -708,7 +714,7 @@ function goHome(){
     });
   });
 
-  // C button: toggle an inline CLI (monospace) font on the selected text only.
+  /* C BUTTON: toggles CLI (monospace) font on the selected words only, on the same line. */
   const CLI_FONT='font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
   const cliFontBtn=document.getElementById('cliFontBtn');
   cliFontBtn.addEventListener('mousedown',e=>e.preventDefault());
@@ -718,7 +724,6 @@ function goHome(){
     const sel=window.getSelection();
     const range=sel.getRangeAt(0);
 
-    // Collect the selected text pieces, splitting partly selected text nodes.
     const walker=document.createTreeWalker(currentHost,NodeFilter.SHOW_TEXT);
     const found=[];
     while(walker.nextNode()){
@@ -736,7 +741,6 @@ function goHome(){
 
     const cliParent=n=>n.parentElement.closest('span.cli-font');
     if(texts.every(cliParent)){
-      // Second click: back to the normal font, keeping the unselected parts in CLI font.
       texts.forEach(t=>{
         let span;
         while((span=cliParent(t))){
@@ -761,17 +765,16 @@ function goHome(){
       });
     }
 
-    // Keep the same text selected so the next click toggles it back.
     const nr=document.createRange();
     nr.setStart(texts[0],0);
     nr.setEnd(texts[texts.length-1],texts[texts.length-1].length);
     sel.removeAllRanges();
     sel.addRange(nr);
     savedRange=nr.cloneRange();
-    // Same "changed" signal that B, I and U produce (unsaved flag + session save).
     currentHost.dispatchEvent(new Event('input',{bubbles:true}));
   };
 
+  /* CLI+ BUTTON: turns the selection into a CLI code block. */
   document.getElementById('cliBtn').onclick=()=>{
     if(!restoreSelection())return;
     const sel=window.getSelection();
@@ -781,14 +784,6 @@ function goHome(){
     const raw=sel.toString();
     if(!raw.trim())return;
 
-    /*
-     * CLI conversion:
-     * Selection can span several block elements. Browser selection text may
-     * contain extra newlines because each <p>/<li>/<div> contributes its own
-     * block boundary. Extract the selected DOM fragment first, then normalize
-     * its actual text lines. This prevents block-boundary formatting from
-     * becoming blank CLI lines.
-     */
     const fragment=range.cloneContents();
     const holder=document.createElement('div');
     holder.appendChild(fragment);
@@ -808,7 +803,6 @@ function goHome(){
 
       const isBlock=blockTags.has(node.tagName);
       if(isBlock && lines.length && lines[lines.length-1].trim()!==''){
-        // A block boundary is a separator, not an empty CLI line.
       }
 
       for(const child of node.childNodes)collect(child);
@@ -816,9 +810,6 @@ function goHome(){
 
     collect(holder);
 
-    // The recursive extraction above can split a single text node correctly,
-    // but adjacent block elements need explicit text joining without blank
-    // separators. Build the final CLI payload from non-empty trimmed lines.
     const payload=lines.map(line=>line.replace(/[ \t]+$/,'')).filter(line=>line.trim()!=='').join('\n');
 
     if(!payload)return;
@@ -840,13 +831,11 @@ function goHome(){
     markDirty();
   };
 
+  /* TYPING: track changes and keep Enter as a real new line in plain text. */
   document.addEventListener('input',e=>{
     if(editing && currentHost && currentHost.contains(e.target))markDirty();
   });
 
-  // Plain-text editing: force Enter to insert a literal newline character.
-  // This prevents Chromium from converting Enter into <div>/<br> structure,
-  // which cannot be serialized back to exact plain text reliably.
   document.addEventListener('keydown',e=>{
     if(!editing || e.key!=='Enter' || !currentHost)return;
     const sel=window.getSelection();
@@ -878,6 +867,7 @@ function goHome(){
     }
   },true);
 
+  /* LOCAL SAVE: choose a file, build the saved copy and write it. */
   async function ensureHandle(){
     if(fileHandle)return true;
     if(!window.showOpenFilePicker){
@@ -896,8 +886,6 @@ function goHome(){
   }
 
   function cleanClone(){
-    // Move the current-page nodes back before serialization. This ensures the
-    // saved HTML has exactly the same document structure as the reader.
     const wasEditing=editing;
     if(wasEditing)removeHost();
 
@@ -974,6 +962,7 @@ function goHome(){
     return await saveToHandle();
   }
 
+  /* NEW / SAVE / SAVE AS (also hands over to GitHub saving when needed). */
   async function newDocument(){
     if(dirty && !confirm('Discard unsaved changes and create a new document?'))return;
 
@@ -982,9 +971,6 @@ function goHome(){
     const p=pages();
     p.replaceChildren();
 
-    // New documents remain raw/plain-text documents, exactly like V7.1.0.
-    // The editor may add visual DOM elements (Line, Space, CLI), but the
-    // GitHub serializer converts those editor constructs back to plain text.
     const pre=document.createElement('pre');
     pre.className='code-block github-plain-text';
     pre.contentEditable='true';
@@ -999,7 +985,6 @@ function goHome(){
     pre.style.columnBreakInside='auto';
     p.appendChild(pre);
 
-    // A new document has no GitHub path/SHA yet. Save will create it.
     window.githubDocument={
       owner:'',repo:'',branch:'main',path:'',sha:null,
       name:'',isHtml:false,htmlMode:null,raw:''
@@ -1009,7 +994,6 @@ function goHome(){
     invalidateMetrics();
     fitDiagrams();
 
-    // Enter the same page-local editing host used by existing plain-text files.
     setTimeout(()=>{
       setEditing(true);
       if(currentHost){
@@ -1048,6 +1032,7 @@ function goHome(){
   saveAsBtn.onclick=saveAs;
   newBtn.onclick=newDocument;
 
+  /* OPEN LOCAL FILE: HTML Reader or Raw mode; scripts in imported HTML are removed. */
   async function openLocalFile(){
     if(dirty && !confirm('Discard unsaved changes and open another local file?'))return;
 
@@ -1094,18 +1079,14 @@ function goHome(){
           const body=doc.body;
           if(!body)return [];
 
-          // Do not import executable or document-level elements into the live editor.
           body.querySelectorAll('script,noscript,iframe,object,embed,base,link[rel="import"]').forEach(el=>el.remove());
 
-          // If the opened file already contains a ReaderEditor/V70-style #pages shell,
-          // unwrap it so the actual document elements become direct #pages children.
           let contentRoot=body.querySelector('#pages');
           if(contentRoot && contentRoot!==body){
             contentRoot.querySelectorAll('script,noscript,iframe,object,embed,base,link[rel="import"]').forEach(el=>el.remove());
             return Array.from(contentRoot.childNodes);
           }
 
-          // Remove an outer reader shell if present.
           const readerRoot=body.querySelector('#reader');
           if(readerRoot && readerRoot!==body){
             const nestedPages=readerRoot.querySelector('#pages');
@@ -1115,13 +1096,11 @@ function goHome(){
             return Array.from(readerRoot.childNodes);
           }
 
-          // Unwrap a single generic .content wrapper.
           const content=body.querySelector(':scope > .content');
           if(content && content!==body && body.children.length===1){
             return Array.from(content.childNodes);
           }
 
-          // Normal content-only HTML: use body children directly.
           return Array.from(body.childNodes);
         }
 
@@ -1165,8 +1144,6 @@ function goHome(){
       const es=document.getElementById('editStatus');
       if(es)es.textContent=html?(mode==='reader'?'Local HTML Reader loaded • '+name:'Local raw HTML loaded • '+name):'Local raw text loaded • '+name;
       if(typeof showNavigation==='function')showNavigation();
-      // A local open is a new active document. Persist it immediately so it
-      // replaces any previously restored GitHub/local session on reload.
       if(typeof window.readerEditorPersistSession==='function')window.readerEditorPersistSession();
     }catch(e){
       status.textContent='Open failed: '+(e.message||e);
@@ -1176,6 +1153,7 @@ function goHome(){
   openBtn.onclick=openLocalFile;
   window.readerEditorOpenLocalFile=openLocalFile;
 
+  /* WARN before closing with unsaved changes. */
   window.addEventListener('beforeunload',e=>{
     if(dirty){e.preventDefault();e.returnValue='';}
   });
@@ -1186,16 +1164,11 @@ function goHome(){
 (function(){
 'use strict';
 
+/* TOUCH/MOUSE GESTURES: double tap shows navigation, triple tap enters edit mode. */
 function editButton(){
   return document.getElementById('editBtn');
 }
 
-/* V9.4.24 UI-only gestures:
- * 1. Double tap/click on the document shows the reader navigation bar.
- * 2. Triple tap/click on the document enters edit mode.
- * 3. The editor toolbar can be dragged while editing.
- * Pagination, editing, save and document engines are unchanged.
- */
 let tapCount=0;
 let tapTimer=0;
 let lastTapX=0;
@@ -1237,6 +1210,7 @@ function handleDocumentTap(e){
 
 document.addEventListener('pointerup',handleDocumentTap,true);
 
+/* ESC leaves edit mode. */
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
   if(!document.body.classList.contains('editing'))return;
@@ -1246,8 +1220,7 @@ document.addEventListener('keydown',function(e){
   if(b)b.click();
 },true);
 
-/* Draggable editor toolbar. This changes only its screen position; it does not
- * alter the editing host, selection, pagination or save behaviour. */
+/* DRAGGABLE EDIT TOOLBAR. */
 (function installEditorDrag(){
   const panel=document.getElementById('editPanel');
   if(!panel)return;
@@ -1310,6 +1283,7 @@ document.addEventListener('keydown',function(e){
 (function(){
 'use strict';
 
+/* PAGE URL SYNC: keeps #page=N correct after scrolling or reload. */
 const r=document.getElementById('reader');
 if(!r)return;
 
@@ -1359,9 +1333,8 @@ setTimeout(function(){
 (function(){
 'use strict';
 
+/* SHORTCUT Ctrl+Alt+C = CLI+. */
 document.addEventListener('keydown',function(e){
-  // Ctrl+Alt+C = CLI conversion. This only acts while editing and with a
-  // non-empty selection, leaving V68's existing keyboard behaviour untouched.
   if(!document.body.classList.contains('editing'))return;
   if(!(e.ctrlKey && e.altKey) || e.key.toLowerCase()!=='c')return;
 
@@ -1384,6 +1357,7 @@ document.addEventListener('keydown',function(e){
 (function(){
 'use strict';
 
+/* CLI- BUTTON and Ctrl+Alt+N: turns CLI blocks back into normal text. */
 function convertCliToNormal(){
   if(!document.body.classList.contains('editing'))return;
 
@@ -1393,15 +1367,10 @@ function convertCliToNormal(){
   const blocks=[];
   const seen=new Set();
 
-  // Work from the actual selection, including selections spanning several
-  // CLI blocks, without changing the existing V69 CLI implementation.
   const range=sel.getRangeAt(0);
   const root=document.getElementById('pages');
   if(!root || !root.contains(range.commonAncestorContainer))return;
 
-  // CLI- should also normalize diagram-style CLI blocks.  In Reader mode
-  // these are rendered as <pre class="ascii-diagram"> rather than
-  // <pre class="code-block">, so the old selector ignored them.
   root.querySelectorAll('pre.code-block, pre.ascii-diagram').forEach(pre=>{
     if(!seen.has(pre) && range.intersectsNode(pre)){
       seen.add(pre);
@@ -1448,6 +1417,7 @@ document.getElementById('cliMinusBtn').addEventListener('click',function(e){
 <script id="github-v3">
 (function(){
 'use strict';
+/* GITHUB OPEN: settings, connection test, file browser and file loading. Token stays in sessionStorage. */
 const panel=document.getElementById('githubPanel');
 const openBtn=document.getElementById('githubBtn');
 const closeBtn=document.getElementById('ghCloseBtn');
@@ -1499,6 +1469,7 @@ function chooseHtmlMode(){
   return confirm('HTML file detected.\n\nOK = Reader / HTML mode\nCancel = Raw / source mode');
 }
 
+/* HTML LOADER: extracts the note content and drops scripts/embeds (also used after reload). */
 function loadHtmlContent(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
 
@@ -1506,18 +1477,14 @@ function loadHtmlContent(html){
     const body=doc.body;
     if(!body)return [];
 
-    // Keep the live Reader free of executable/document-level elements.
     body.querySelectorAll('script,noscript,iframe,object,embed,base,link[rel="import"]').forEach(el=>el.remove());
 
-    // Match the V9.4.16 local-file importer: unwrap an existing #pages shell
-    // so the real document nodes become direct children of the live #pages.
     let contentRoot=body.querySelector('#pages');
     if(contentRoot && contentRoot!==body){
       contentRoot.querySelectorAll('script,noscript,iframe,object,embed,base,link[rel="import"]').forEach(el=>el.remove());
       return Array.from(contentRoot.childNodes);
     }
 
-    // Remove an outer Reader shell if present.
     const readerRoot=body.querySelector('#reader');
     if(readerRoot && readerRoot!==body){
       const nestedPages=readerRoot.querySelector('#pages');
@@ -1527,19 +1494,20 @@ function loadHtmlContent(html){
       return Array.from(readerRoot.childNodes);
     }
 
-    // Unwrap a single generic .content wrapper.
     const content=body.querySelector(':scope > .content');
     if(content && content!==body && body.children.length===1){
       return Array.from(content.childNodes);
     }
 
-    // Normal content-only HTML: use the body's actual child nodes.
     return Array.from(body.childNodes);
   }
 
   return cleanImportedBody(doc);
 }
 
+  window.loadHtmlContent=loadHtmlContent;
+
+/* PLAIN TEXT VIEW and mode badge. */
 function loadPlainText(text){
   const pre=document.createElement('pre');
   pre.className='github-plain-text';
@@ -1574,6 +1542,9 @@ function setHtmlModeBadge(mode){
   else badge.style.display='none';
 }
 
+  window.setHtmlModeBadge=setHtmlModeBadge;
+
+/* GITHUB FILE BROWSER. */
 function parentPath(p){const a=p.split('/').filter(Boolean);a.pop();return a.join('/')}
 function setBrowserPath(p){
   browserPath.textContent=p||'Repository root';
@@ -1715,6 +1686,7 @@ loadConfig();
 (function(){
   'use strict';
 
+  /* GITHUB SAVE: helpers for request headers and encoding. */
   const panel=document.getElementById('githubPanel');
   const token=document.getElementById('ghToken');
   const status=document.getElementById('ghStatus');
@@ -1739,13 +1711,12 @@ loadConfig();
     return btoa(binary);
   }
 
+  /* SERIALISER: builds the content to save, without temporary edit wrappers. */
   function cleanPagesMarkupForSave(){
     const pages=document.getElementById('pages');
     if(!pages)return '';
     const root=pages.cloneNode(true);
 
-    // V62/V9.4.x creates this wrapper only while editing the current page.
-    // It must never become part of the user's document or persisted session.
     root.querySelectorAll('#v62-current-page-edit-host').forEach(host=>{
       const parent=host.parentNode;
       if(!parent)return;
@@ -1762,15 +1733,9 @@ loadConfig();
     const d=window.githubDocument;
     const pages=document.getElementById('pages');
 
-    // Every non-HTML file is saved as plain text. For a New document, the
-    // editor uses DOM elements for visual constructs such as Line, Space and
-    // CLI, so serialize those constructs instead of flattening them blindly.
     if(!d.isHtml || d.htmlMode==='raw'){
       const root=pages.cloneNode(true);
 
-      // Plain text uses the editor's actual text as the source of truth.
-      // A Line/Space/CLI element can exist inside the page-local <pre> after
-      // editing, so do not return pre.textContent before serializing it.
       root.querySelectorAll('.edit-spacer').forEach(el=>el.replaceWith(document.createTextNode('\n')));
       root.querySelectorAll('.manual-rule').forEach(el=>el.replaceWith(document.createTextNode('\n--------------------\n')));
       root.querySelectorAll('pre.code-block').forEach(el=>el.replaceWith(document.createTextNode('\n'+el.textContent+'\n')));
@@ -1779,15 +1744,11 @@ loadConfig();
       return plain;
     }
 
-    // HTML Reader mode: preserve the original document and replace its editable content.
     const doc=new DOMParser().parseFromString(d.raw,'text/html');
     const sourcePages=doc.querySelector('#pages');
     if(sourcePages){
-      // ReaderEditor/V70 documents already have a dedicated #pages content region.
-      // Replace only that region so the original head, styles, and scripts survive.
       sourcePages.innerHTML=cleanPagesMarkupForSave();
     }else if(doc.body){
-      // Generic HTML: replace the visible body content but preserve original scripts.
       const scripts=Array.from(doc.body.querySelectorAll('script')).map(x=>x.cloneNode(true));
       doc.body.innerHTML=cleanPagesMarkupForSave();
       scripts.forEach(x=>doc.body.appendChild(x));
@@ -1795,7 +1756,6 @@ loadConfig();
       throw new Error('HTML document has no body');
     }
 
-    // Remove only temporary editor attributes; executable source is preserved for saving.
     doc.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
     doc.querySelectorAll('[spellcheck]').forEach(x=>x.removeAttribute('spellcheck'));
 
@@ -1803,6 +1763,7 @@ loadConfig();
     return doctype+doc.documentElement.outerHTML;
   }
 
+  /* GITHUB SAVE and SAVE AS. */
   async function saveGitHub(){
     const d=window.githubDocument;
     if(!d){
@@ -1810,8 +1771,6 @@ loadConfig();
       return false;
     }
 
-    // New documents have no GitHub path/SHA yet. Reuse the saved repository
-    // configuration, then ask for the new path at Save time.
     if(!d.path){
       try{
         const c=JSON.parse(localStorage.getItem('ccnaGithubConfig')||'{}');
@@ -1897,8 +1856,6 @@ loadConfig();
       return false;
     }
 
-    // New documents start without a GitHub path. Reuse the saved repository
-    // configuration so Save As can create the first file as well.
     if(!d.owner||!d.repo){
       try{
         const c=JSON.parse(localStorage.getItem('ccnaGithubConfig')||'{}');
@@ -1976,8 +1933,8 @@ loadConfig();
     }
   }
 
-  // Session persistence hook: expose the existing serializer only.
-  // Save/Save As behavior itself is unchanged.
+  /* SHARED with the save and session code in other blocks. */
+  window.cleanPagesMarkupForSave=cleanPagesMarkupForSave;
   window.githubGetCurrentContent=contentToSave;
   window.githubSaveCurrent=saveGitHub;
   window.githubSaveAs=saveGitHubAs;
@@ -1988,23 +1945,8 @@ loadConfig();
 (function(){
 'use strict';
 
-/*
- * Session Persistence & Recovery
- *
- * Purpose:
- *   Keep the currently opened document, current mode, current page and
- *   unsaved content across a browser reload.
- *
- * Deliberately does NOT:
- *   - change raw/reader pagination
- *   - change the editing architecture
- *   - store the GitHub token
- *   - persist local file handles (browser security prevents reliable restoration)
- *   - replace GitHub Save / Save As
- *
- * One active working session is stored locally in IndexedDB for both GitHub and local files.
- */
 
+/* SESSION RECOVERY: keeps the open note (GitHub or local) in IndexedDB so a reload restores it. */
 const DB_NAME='ReaderEditorSessionV94';
 const DB_VERSION=1;
 const STORE='session';
@@ -2062,6 +2004,7 @@ async function dbClear(){
   }catch(e){}
 }
 
+/* What gets stored: document details and current content. */
 function documentDescriptor(){
   if(window.githubDocument){
     const d=window.githubDocument;
@@ -2097,7 +2040,6 @@ function currentContent(){
     const d=window.githubDocument||window.localDocument;
     if(!d)return null;
 
-    // GitHub documents continue to use the existing authoritative serializer.
     if(window.githubDocument && typeof window.githubGetCurrentContent==='function'){
       return window.githubGetCurrentContent();
     }
@@ -2105,9 +2047,6 @@ function currentContent(){
     const pages=document.getElementById('pages');
     if(!pages)return null;
 
-    // Local raw/plain-text documents have no GitHub serializer. Reuse the
-    // same V70 text normalization used by the editor so edits, blank lines,
-    // spaces and inserted editor constructs are persisted correctly.
     if(!d.isHtml || d.htmlMode==='raw'){
       const root=pages.cloneNode(true);
       root.querySelectorAll('.edit-spacer').forEach(el=>el.replaceWith(document.createTextNode('\n')));
@@ -2116,9 +2055,6 @@ function currentContent(){
       return root.innerText.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
     }
 
-    // Local HTML Reader documents need the same preservation model as GitHub
-    // HTML: keep the original document and replace only its visible #pages
-    // region, preserving head/CSS/scripts in the stored source.
     const doc=new DOMParser().parseFromString(d.raw||'','text/html');
     const sourcePages=doc.querySelector('#pages');
     if(sourcePages){
@@ -2144,6 +2080,7 @@ function currentPageNumber(){
   return 1;
 }
 
+/* Write the session (skipped when nothing changed). */
 async function persistSession(reason){
   if(!sessionReady || restoreInProgress || (!window.githubDocument && !window.localDocument))return;
   const d=documentDescriptor();
@@ -2158,7 +2095,8 @@ async function persistSession(reason){
   const record={
     version:1,
     savedAt:Date.now(),
-    reason:reason||'change',
+      reason:reason||'change',
+    appPath:location.pathname,
     document:d,
     content:content,
     page:Math.max(1,Number(page)||1),
@@ -2166,8 +2104,6 @@ async function persistSession(reason){
     dirty:!!window.readerEditorSessionDirty
   };
 
-  // Use a content hash, not content.length: two different edits can have
-  // exactly the same length and must still be persisted.
   let contentHash=0x811c9dc5;
   for(let i=0;i<content.length;i++){
     contentHash^=content.charCodeAt(i);
@@ -2178,7 +2114,6 @@ async function persistSession(reason){
     record.page,record.editing,record.dirty,contentHash>>>0
   ].join('|');
 
-  // Avoid repeatedly writing identical state during scroll/layout events.
   if(signature===lastSignature)return;
   lastSignature=signature;
 
@@ -2191,12 +2126,8 @@ function schedulePersist(reason,delay=180){
   persistTimer=setTimeout(()=>persistSession(reason),delay);
 }
 
+/* Clear the unsaved flag after a successful GitHub save. */
 function installSaveHooks(){
-  /*
-   * The existing GitHub Save / Save As functions remain authoritative.
-   * We only observe their result so a successful GitHub save clears the
-   * session's unsaved flag.
-   */
   const wrap=(name)=>{
     const original=window[name];
     if(typeof original!=='function')return;
@@ -2217,11 +2148,15 @@ function installSaveHooks(){
   wrap('githubSaveAs');
 }
 
+/* Restore after reload. A saved copy opened directly keeps its own content. */
 async function restoreSession(){
   let record=null;
   try{record=await dbGet();}catch(e){return;}
 
   if(!record || !record.document || typeof record.content!=='string')return;
+
+  const shown=document.getElementById('pages');
+  if(shown && shown.textContent.trim() && record.appPath!==location.pathname)return;
 
   restoreInProgress=true;
 
@@ -2238,13 +2173,8 @@ async function restoreSession(){
     pagesEl.replaceChildren();
 
     if(d.isHtml && d.htmlMode==='reader'){
-      /*
-       * Reader mode stores the complete HTML document produced by the
-       * existing Save serializer. Extract the same #pages/body content
-       * using the existing loader.
-       */
       if(typeof loadHtmlContent==='function'){
-        pagesEl.innerHTML=loadHtmlContent(record.content);
+        pagesEl.replaceChildren(...loadHtmlContent(record.content));
       }else{
         const parsed=new DOMParser().parseFromString(record.content,'text/html');
         pagesEl.innerHTML=parsed.body?.innerHTML||'';
@@ -2283,10 +2213,6 @@ async function restoreSession(){
         htmlMode:d.htmlMode||null,
         raw:(d.htmlMode==='raw'||!d.isHtml)?record.content:(d.raw||record.content)
       };
-      // A FileSystemFileHandle cannot safely be persisted here. The local
-      // file content itself is restored; Save may ask the user to select the
-      // local file again after a full reload. Do not touch fileHandle here:
-      // it is scoped inside the editor module and is not accessible here.
     }else{
       window.localDocument=null;
       window.githubDocument={
@@ -2344,6 +2270,7 @@ async function restoreSession(){
   }
 }
 
+/* Triggers for saving the session: typing, edit button, scrolling, content changes. */
 function installObservers(){
   document.addEventListener('input',()=>{
     if(document.body.classList.contains('editing')){
@@ -2375,15 +2302,9 @@ function installObservers(){
   }
 }
 
-// Allow the existing GitHub open path to persist a newly opened file
-// immediately, without changing its loading or pagination logic.
 window.readerEditorPersistSession=()=>schedulePersist('open',20);
 
 async function init(){
-  /*
-   * Wait until V9.3.8's existing initial pagination/page restoration has
-   * completed. We do not alter that engine; we restore on top of it.
-   */
   await new Promise(resolve=>setTimeout(resolve,420));
   installSaveHooks();
   await restoreSession();
@@ -2401,12 +2322,7 @@ window.addEventListener('load',()=>setTimeout(init,20));
 <script id="v911-syntax-highlighting">
 (function(){
 'use strict';
-/* V9.4.11: isolated raw-code presentation only.
- * No pagination, page tracking, session, Reader mode or Save logic is touched.
- * HTML Reader mode is excluded. Plain/raw documents are highlighted once after
- * the existing document/page restoration has settled. Edit mode removes the
- * visual markup and restores the original text; leaving edit mode highlights it again.
- */
+/* SYNTAX HIGHLIGHTING for raw/plain files only (needs internet for highlight.js). */
 const EXT={js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'typescript',
 py:'python',pyw:'python',sh:'bash',bash:'bash',zsh:'bash',
 html:'xml',htm:'xml',xhtml:'xml',xml:'xml',css:'css',scss:'scss',less:'less',
@@ -2439,9 +2355,7 @@ function highlight(){
 function delayed(){setTimeout(highlight,80);}
 window.readerEditorSyntaxHighlight=highlight;
 window.readerEditorSyntaxRestore=restore;
-/* Initial call deliberately happens after V9.4.8's own page/session restoration. */
 window.addEventListener('load',()=>setTimeout(highlight,850));
-/* Edit mode is the only existing state change we observe. */
 new MutationObserver(()=>{
   if(document.body.classList.contains('editing'))restore();
   else if(!active)delayed();
