@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en-GB"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#1769aa" name="theme-color"/><title>ReaderEditor GitHub</title><script>const APP_VERSION='9.4.27';</script><style>
+<html lang="en-GB"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#1769aa" name="theme-color"/><title>ReaderEditor GitHub</title><script>const APP_VERSION='9.4.29';</script><style>
 /* THEME COLOURS: light values; the next rule overrides them for dark mode. Change colours here. */
 :root{--bg:#f4f5f7;--paper:#fff;--text:#17202a;--muted:#667085;--accent:#1769aa;--border:#d9dee5;--toolbar:#ffffffee;--code:#f1f3f5;--shadow:0 2px 12px #00000018;--font:17px;--lh:1.48}
 [data-theme="dark"]{--bg:#101317;--paper:#171b21;--text:#e7eaf0;--muted:#9aa4b2;--accent:#66b3ff;--border:#303844;--toolbar:#171b21ee;--code:#0d1117;--shadow:0 2px 14px #00000055}
@@ -148,6 +148,10 @@ body.editing #pages .edit-spacer{background:linear-gradient(to right,var(--borde
 @media(max-width:700px){#editPanel{left:8px;right:8px;transform:none;overflow:auto;max-width:calc(100vw - 16px)}#fileMenuList{position:fixed;left:8px;top:58px;min-width:180px;max-width:calc(100vw - 16px)}#fileMenuList button,#fileMenuList .file-menu-version{padding:10px 12px}}
 </style>
 <style id="v62-current-page-host">
+/* NO STRAY LINES: hide the browser's focus ring on the edit host (it traces overflowing blocks
+   across pages), and any edit-mode outline the browser copied into a note's inline style. */
+#v62-current-page-edit-host,#v62-current-page-edit-host:focus,#v62-current-page-edit-host:focus-visible{outline:none!important}
+#pages [style*="outline"]{outline:none!important}
 /* EDIT HOST: temporary single-column wrapper around the page being edited (never saved). */
 #v62-current-page-edit-host{
   display:block!important;
@@ -702,6 +706,34 @@ function goHome(){
   document.getElementById('exitEditBtn').onclick=()=>exitEditing();
 
   document.addEventListener('selectionchange',()=>{if(editing)rememberSelection();});
+
+  /* FOLLOW THE CURSOR: when typing in HTML Reader mode moves the cursor onto another page,
+     turn to that page. It only scrolls the view and never changes the note. */
+  function followCaret(){
+    if(!editing || rawEditing || !currentHost)return;
+    const sel=window.getSelection();
+    if(!sel || !sel.isCollapsed || !currentHost.contains(sel.anchorNode) || sel.anchorNode===currentHost)return;
+    let rect=sel.getRangeAt(0).getClientRects()[0];
+    if(!rect){
+      /* An empty new line has no cursor box, so measure the line break or block itself. */
+      const n=sel.anchorNode;
+      const el=n.nodeType===1?(n.childNodes[sel.anchorOffset]||n):n.parentElement;
+      rect=(el.getClientRects?el:n).getClientRects()[0];
+    }
+    if(!rect)return;
+    invalidateMetrics();
+    const r=reader(), m=pageMetrics();
+    const x=rect.left-r.getBoundingClientRect().left+r.scrollLeft-m.paddingLeft;
+    const page=Math.max(1,Math.floor((x+1)/m.pitch)+1);
+    if(Math.abs(r.scrollLeft-pageStart(page))>1){
+      r.scrollLeft=pageStart(page);
+      update(true);
+    }
+  }
+  document.addEventListener('input',()=>requestAnimationFrame(followCaret));
+  document.addEventListener('keyup',e=>{
+    if(/^(Enter|Backspace|Delete|Arrow(Up|Down|Left|Right))$/.test(e.key))requestAnimationFrame(followCaret);
+  });
 
   /* B U I BUTTONS. */
   document.querySelectorAll('.edit-tool[data-cmd]').forEach(b=>{
